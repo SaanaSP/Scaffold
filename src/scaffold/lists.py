@@ -1,0 +1,2 @@
+globallist = []
+assetlist = {}
