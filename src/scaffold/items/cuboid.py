@@ -6,6 +6,7 @@ from ..gl.items import cuboids
 from ..checkowner import checkowner
 from ..tlf import scene
 from ..lists import assetlist
+from ..data.transformations import computemodel
 
 class cuboid(item):
     def __init__(
@@ -27,6 +28,7 @@ class cuboid(item):
         self._texture = texture
         if checkowner(self, scene):
             cuboids.append(self)
+        self._model = computemodel(self.position, self.rotation, self.size)
 
     @property
     def size(self) -> vector3:
@@ -39,6 +41,7 @@ class cuboid(item):
         old = self._size
         self._size = val
         self._onchanged("size", old, val)
+        self._model = computemodel(self.position, self.rotation, self.size)
 
     @property
     def position(self) -> vector3:
@@ -51,6 +54,7 @@ class cuboid(item):
         old = self._position
         self._position = val
         self._onchanged("position", old, val)
+        self._model = computemodel(self.position, self.rotation, self.size)
 
     @property
     def rotation(self) -> vector3:
@@ -63,6 +67,7 @@ class cuboid(item):
         old = self._rotation
         self._rotation = val
         self._onchanged("rotation", old, val)
+        self._model = computemodel(self.position, self.rotation, self.size)
 
     @property
     def colour(self) -> Tuple[float, float, float]:

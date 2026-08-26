@@ -4,18 +4,10 @@ class vector3:
     def __init__(self, *args):
         if len(args) == 1 and isinstance(args[0], (tuple, list)) and len(args[0]) == 3 and all(isinstance(i, (int, float)) for i in args[0]):
             self._x, self._y, self._z = args[0]
-            self.np = np.array([
-                [args[0][0]],
-                [args[0][1]],
-                [args[0][2]]
-            ])
+            self._np = np.array([args[0][0], args[0][1], args[0][2], 0])
         elif len(args) == 3 and all(isinstance(i, (int, float)) for i in args):
             self._x, self._y, self._z = args
-            self.np = np.array([
-                [args[0]],
-                [args[1]],
-                [args[2]]
-            ])
+            self._np = np.array([args[0], args[1], args[2], 0])
         else:
             raise ValueError("vector3 must be made with a tuple of 3 or three separate arguments, all int/float")
 
@@ -30,6 +22,10 @@ class vector3:
     @property
     def z(self):
         return self._z
+
+    @property
+    def np(self):
+        return self._np
 
     def __repr__(self):
         return f"vector3({self.x}, {self.y}, {self.z})"

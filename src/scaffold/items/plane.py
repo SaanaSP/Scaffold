@@ -1,4 +1,5 @@
 from typing import Tuple
+import numpy.typing as npt
 from ..data import vector3, vector2
 from .item import item
 from ..assets import image
@@ -6,6 +7,7 @@ from ..gl.items import planes
 from ..checkowner import checkowner
 from ..tlf import scene
 from ..lists import assetlist
+from ..data.transformations import computemodel
 
 class plane(item):
     def __init__(
@@ -27,6 +29,7 @@ class plane(item):
         self._texture = texture
         if checkowner(self, scene):
             planes.append(self)
+        self._model: npt.NDArray = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
 
     @property
     def size(self) -> vector2:
@@ -38,7 +41,8 @@ class plane(item):
             raise ValueError("size must be a vector2")
         old = self._size
         self._size = val
-        self._onchanged("size", old, val)
+        self._onchanged("size", old, val)#
+        self._model = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
 
     @property
     def position(self) -> vector3:
@@ -51,6 +55,7 @@ class plane(item):
         old = self._position
         self._position = val
         self._onchanged("position", old, val)
+        self._model = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
 
     @property
     def rotation(self) -> vector3:
@@ -63,6 +68,7 @@ class plane(item):
         old = self._rotation
         self._rotation = val
         self._onchanged("rotation", old, val)
+        self._model = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
 
     @property
     def colour(self) -> Tuple[float, float, float]:

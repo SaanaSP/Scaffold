@@ -197,14 +197,16 @@ def drawspace(camera):
 
     for texture, objects in texturesorted.items():
         matrices = []
-        for i in objects:
+        """for i in objects:
             _translation = translation(i.position)
             _xrot = xrot(i.rotation.x)
             _yrot = yrot(i.rotation.y)
             _zrot = zrot(i.rotation.z)
             _scale = scale(i.size)
             transform = _translation @ _xrot @ _yrot @ _zrot @ _scale
-            matrices.append(transform)
+            matrices.append(transform)"""
+
+        matrices = [i._model for i in objects]
 
         #numpy stores by row, GL by column
         buffer = np.array([m.T for m in matrices], dtype=np.float32)
@@ -241,15 +243,7 @@ def drawspace(camera):
         texturesorted.setdefault(key, []).append(i)
 
     for texture, objects in texturesorted.items():
-        matrices = []
-        for i in objects:
-            _translation = translation(i.position)
-            _xrot = xrot(i.rotation.x)
-            _yrot = yrot(i.rotation.y)
-            _zrot = zrot(i.rotation.z)
-            _scale = scale(vector3(i.size.x, i.size.y, 0))
-            transform = _translation @ _xrot @ _yrot @ _zrot @ _scale
-            matrices.append(transform)
+        matrices = [i._model for i in objects]
 
         #numpy stores by row, GL by column
         buffer = np.array([m.T for m in matrices], dtype=np.float32)

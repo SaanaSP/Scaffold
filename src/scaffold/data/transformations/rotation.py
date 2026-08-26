@@ -21,3 +21,5 @@ zrot = lambda θ: np.array([
     [0, 0, 1, 0],
     [0, 0, 0, 1]
 ])
+
+rot = lambda v: xrot(v.x) @ yrot(v.y) @ zrot(v.z)
