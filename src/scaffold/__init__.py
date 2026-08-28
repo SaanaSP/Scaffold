@@ -1,15 +1,14 @@
 from .engine import init
-from .tlf import game, scene, tlf
+from .tlf import game, scene
 from .items import cuboid, plane, folder
 from .assets import image
 from .camera import camera
 from .data import vector3, vector2, keys
 from .events import inputevent, propertychangedevent
 from .physics import collision
+from .needsaname import suppression
 
 game.start = init
-delta = tlf.delta
-inputs = tlf.inputs
 
 __all__ = ["game",
            "scene",
@@ -23,11 +22,11 @@ __all__ = ["game",
            "vector3",
            "vector2",
            "keys",
-           "delta",
-           "inputs",
            #events
            "inputevent",
            "propertychangedevent",
            #physics
-           "collision"
+           "collision",
+           #needsaname
+           "suppression",
            ]

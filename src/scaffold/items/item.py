@@ -9,7 +9,9 @@ class item:
         self._alive = True
         self._callbacks = {}
         self._children = []
+        self._id = len(globallist) - 1
         globallist.append(self)
+        if isinstance(self.parent, item): self.parent.children.append(self)
 
     @property
     def name(self) -> str:
@@ -29,30 +31,32 @@ class item:
 
     @parent.setter
     def parent(self, value: "item"):
-        if not isinstance(value, item):
-            raise ValueError("parent must be an item")
+        """if not isinstance(value, item):
+            raise ValueError("parent must be an item")"""
         old = self._parent
         if value is not old:
-            value._children.append(self)
-            old._children.remove(self)
+            if isinstance(value, item):
+                value._children.append(self)
+            if isinstance(old, item):
+                old._children.remove(self)
         self._parent = value
         self._onchanged("parent", old, value)
 
+    def __rshift__(self, other):
+        self.parent = other
 
     @property
     def id(self) -> int:
+        return self._id
+
+    def getidsafe(self) -> int:
         return globallist.index(self)
 
-    def destroy(self):
-        children = self.children
-        if children:
-            for i in children:
-                i.destroy()
+    def __del__(self):
+        for i in list(self._children):
+             i >> self.parent
 
-        for i, item in enumerate(globallist):
-            if item is self:
-                globallist[i] = None
-                break
+        globallist[self.getidsafe()] = None
 
     def getchildren(self) -> list:
         return self._children
@@ -63,9 +67,9 @@ class item:
     children = property(getchildren)
 
     def __getattr__(self, name):
-        for item in globallist:
-            if item.parent == self and item.name == name:
-                return item
+        for i in self._children:
+            if i.name == name:
+                return i
         raise AttributeError(f"\"{self.name}\" object has no attribute \"{name}\"")
 
     def onchanged(self, prop):
@@ -75,13 +79,15 @@ class item:
         return decorator
 
     def _onchanged(self, prop, old, new):
-        event = propertychangedevent(self, 0, old, new)
-        for i in self._callbacks.get(prop, []):
-            try:
-                i(event)
-            except:
-                raise TypeError("arguemnt mismatch. onchanged function must take exactly one argument for event")
-        return prop
+        from ..tlf import game
+        if not game._suppressing:
+            event = propertychangedevent(self, 0, old, new)
+            for i in self._callbacks.get(prop, []):
+                try:
+                    i(event)
+                except:
+                    raise TypeError("arguemnt mismatch. onchanged function must take exactly one argument for event")
+            return prop
 
     @property
     def path(self):

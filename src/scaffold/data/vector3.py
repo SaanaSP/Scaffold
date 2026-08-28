@@ -75,7 +75,7 @@ class vector3:
 
     __invert__ = normalise
 
-    def dot(self, other):
+    def dot(self, other) -> int | float:
         if isinstance(other, vector3):
             return self.x * other.x + self.y * other.y + self.z * other.z
         raise TypeError("Can only dot product with another vector3")
@@ -88,3 +88,6 @@ class vector3:
                 self.x * other.y - self.y * other.x
             )
         raise TypeError("Can only cross product with another vector3")
+
+    def __hash__(self) -> int:
+        return hash(f"vector3(self.x, self.y, self.z)")

@@ -1,8 +1,8 @@
 import numpy as np
 from ..data.transformations import rot
-from ..items import cuboid
 
 def collision(a, b) -> bool:
+    from ..items import cuboid
     if not (isinstance(a, cuboid) or isinstance(b, cuboid)):
         raise TypeError("at least one cuboid must be given")
     if not (hasattr(a, "position") or hasattr(b, "position")):

@@ -27,9 +27,32 @@ class plane(item):
         if isinstance(texture, image):
             texture = texture.path
         self._texture = texture
+        self._inlist = False
         if checkowner(self, scene):
+            self._inlist = True
             planes.append(self)
         self._model: npt.NDArray = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
+
+    @property
+    def parent(self) -> item:
+        return self._parent
+
+    @parent.setter
+    def parent(self, value: item):
+        old = self._parent
+        if value is not old:
+            if isinstance(value, item):
+                value._children.append(self)
+            if isinstance(old, item):
+                old._children.remove(self)
+        self._parent = value
+        self._onchanged("parent", old, value)
+        if self._inlist and checkowner(self, scene) == False:
+            self._inlist = False
+            planes.remove(self)
+        elif not self._inlist and checkowner(self, scene) == True:
+            self._inlist = True
+            planes.append(self)
 
     @property
     def size(self) -> vector2:
@@ -66,7 +89,7 @@ class plane(item):
         if not isinstance(val, vector3):
             raise ValueError("rotation must be a vector3")
         old = self._rotation
-        self._rotation = val
+        self._rotation = vector3(val.x % 360, val.y % 360, val.z % 360)
         self._onchanged("rotation", old, val)
         self._model = computemodel(self.position, self.rotation, vector3(self.size.x, self.size.y, 0))
 

@@ -7,6 +7,7 @@ from ..checkowner import checkowner
 from ..tlf import scene
 from ..lists import assetlist
 from ..data.transformations import computemodel
+from ..physics import collision
 
 class cuboid(item):
     def __init__(
@@ -65,7 +66,7 @@ class cuboid(item):
         if not isinstance(val, vector3):
             raise ValueError("rotation must be a vector3")
         old = self._rotation
-        self._rotation = val
+        self._rotation = vector3(val.x % 360, val.y % 360, val.z % 360)
         self._onchanged("rotation", old, val)
         self._model = computemodel(self.position, self.rotation, self.size)
 
@@ -97,3 +98,9 @@ class cuboid(item):
         else:
             pass  # Error here
         self._onchanged("texture", old, value)
+
+    def __hash__(self) -> int:
+        return hash(f"cuboid({self.path})")
+
+    def __contains__(self, other) -> bool:
+        return collision(self, other)

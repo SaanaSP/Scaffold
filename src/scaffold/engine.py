@@ -1,29 +1,27 @@
-import json
+import json, inspect
 from pathlib import Path
 import pygame
 from pygame.locals import DOUBLEBUF, OPENGL
 import sys
 from .gl.drawspacetextured import dinit, drawspace
-from .tlf import game, scene, tlf
+from .tlf import game, scene
 from .lists import assetlist
 from .data import vector3
 from .events import inputevent
 from .camera import camera
 from .assets import image
+import socket
 
 self = sys.modules[__name__]
 
-screenwidth=800
-screenheight=600
 running=True
-sensitivity=0.05
 currentinputs=[]
 
 def init():
     loadsettings()
     pygame.init()
     pygame.font.init()
-    self.screen = pygame.display.set_mode((self.screenwidth, self.screenheight), DOUBLEBUF | OPENGL)
+    self.screen = pygame.display.set_mode((game.screenwidth, game.screenheight), DOUBLEBUF | OPENGL)
     self.fonts = pygame.font.get_fonts()
     self.clock = pygame.time.Clock()
     dinit()
@@ -42,17 +40,22 @@ def loadsettings():
     with open(settings) as file:
         file = json.load(file)
 
-    self.screenwidth, self.screenheight = file["window"]
+    game._screenwidth, game._screenheight = file["window"]
+    game._sensitivity = file["sensitivity"]
+    game._fps = file["fps"]
 
 def handleonexecute():
     for i in game.onstartreg: i()
 
 def handleonupdate():
     while self.running:
-        tick = self.clock.tick(144)
-        tlf.delta = tick / 1000.0
+        tick = self.clock.tick(game.fps)
+        game._delta = tick / 1000.0
 
-        mousex, mousey = pygame.mouse.get_pos()
+        game._mousepos = pygame.mouse.get_pos()
+        game._mousedelta = pygame.mouse.get_rel()
+        game._inputs = pygame.key.get_pressed()
+        game._mousebuttons = pygame.mouse.get_pressed()
 
         for pygevent in pygame.event.get():
             if pygevent.type == pygame.QUIT:
@@ -65,20 +68,6 @@ def handleonupdate():
                 for i in game.oninputreg:
                     event = inputevent(scene, 0, pygevent.key)
                     i(event)
-
-        if pygame.mouse.get_pressed()[2]:
-            deltax = mousex - self.lastx
-            deltay = mousey - self.lasty
-
-            camera.rotation = vector3(
-                max(min(camera.rotation.x - deltay * self.sensitivity, 90), -90),
-                camera.rotation.y - deltax * self.sensitivity,
-                camera.rotation.z
-            )
-
-        self.lastx, self.lasty = mousex, mousey
-
-        tlf.inputs = pygame.key.get_pressed()
 
         for i in game.onupdatereg:
             i()
